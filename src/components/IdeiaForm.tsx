@@ -11,6 +11,19 @@ const IDEIA_MAX = 1000;
 const SETOR_MAX = 120;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+type ReconhecimentoDeVoz = EventTarget & {
+  lang: string;
+  continuous: boolean;
+  start(): void;
+  stop(): void;
+  abort(): void;
+};
+
+type JanelaComDitado = Window & {
+  SpeechRecognition?: new () => ReconhecimentoDeVoz;
+  webkitSpeechRecognition?: new () => ReconhecimentoDeVoz;
+};
+
 const notBlank = (value: string) =>
   value.trim().length > 0 || "Este campo não pode ficar em branco";
 
@@ -29,19 +42,121 @@ function ErrorText({ message }: { message?: string }) {
 export default function IdeiaForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [setorDoLink, setSetorDoLink] = useState("");
+  const [ditando, setDitando] = useState(false);
+  const [avisoDitado, setAvisoDitado] = useState("");
   const envioEmAndamento = useRef(false);
+  const reconhecimento = useRef<ReconhecimentoDeVoz | null>(null);
 
   const {
     control,
+    getValues,
     handleSubmit,
     reset,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<SugestaoIdeia>({ mode: "onTouched", defaultValues: EMPTY });
+  const tamanhoIdeia = watch("ideia").length;
+  const limiteExcedido = tamanhoIdeia > IDEIA_MAX;
+
+  useEffect(() => {
+    const interromperAoSairDaPagina = () => {
+      if (!document.hidden || !reconhecimento.current) return;
+      const sessao = reconhecimento.current;
+      reconhecimento.current = null;
+      sessao.abort();
+      setDitando(false);
+      setAvisoDitado("O ditado foi encerrado quando você saiu desta aba.");
+    };
+
+    document.addEventListener("visibilitychange", interromperAoSairDaPagina);
+    return () => {
+      document.removeEventListener("visibilitychange", interromperAoSairDaPagina);
+      const sessao = reconhecimento.current;
+      reconhecimento.current = null;
+      sessao?.abort();
+    };
+  }, []);
+
+  const alternarDitado = () => {
+    if (reconhecimento.current) {
+      reconhecimento.current.stop();
+      return;
+    }
+
+    if (!window.isSecureContext) {
+      setAvisoDitado("Abra o formulário por HTTPS para ativar o microfone.");
+      return;
+    }
+
+    const navegador = window as JanelaComDitado;
+    const SpeechRecognition = navegador.SpeechRecognition ?? navegador.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setAvisoDitado("Ditado indisponível neste navegador. Você pode digitar ou usar o microfone do teclado.");
+      return;
+    }
+
+    const sessao = new SpeechRecognition();
+    sessao.lang = "pt-BR";
+    sessao.continuous = true;
+    sessao.addEventListener("result", (evento) => {
+      if (reconhecimento.current !== sessao) return;
+      const { results, resultIndex } = evento as Event & {
+        results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+        resultIndex: number;
+      };
+      const trecho = Array.from(results).slice(resultIndex)
+        .filter((resultado) => resultado.isFinal)
+        .map((resultado) => resultado[0].transcript.trim()).join(" ").trim();
+      if (trecho) {
+        const texto = getValues("ideia").trimEnd();
+        setValue("ideia", texto ? `${texto} ${trecho}` : trecho, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+      }
+    });
+    sessao.addEventListener("error", (evento) => {
+      if (reconhecimento.current !== sessao) return;
+      const { error } = evento as Event & { error: string };
+      switch (error) {
+        case "not-allowed":
+        case "service-not-allowed":
+          setAvisoDitado("Verifique a permissão de microfone deste site no navegador.");
+          break;
+        case "audio-capture":
+          setAvisoDitado("O navegador não conseguiu acessar o microfone.");
+          break;
+        case "no-speech":
+          setAvisoDitado("Nenhuma fala foi detectada. Toque em Ditar descrição para tentar novamente.");
+          break;
+        case "network":
+          setAvisoDitado("O serviço de ditado está indisponível. Tente novamente ou continue digitando.");
+          break;
+        default:
+          setAvisoDitado("O ditado foi interrompido. Tente novamente ou continue digitando.");
+      }
+    });
+    sessao.addEventListener("end", () => {
+      if (reconhecimento.current !== sessao) return;
+      reconhecimento.current = null;
+      setDitando(false);
+    });
+
+    setAvisoDitado("");
+    try {
+      sessao.start();
+      reconhecimento.current = sessao;
+      setDitando(true);
+    } catch {
+      setAvisoDitado("Não foi possível iniciar o ditado. Você pode continuar digitando.");
+    }
+  };
 
   // Opcional: um link como /?setor=Financeiro já deixa o setor preenchido.
   useEffect(() => {
-    const value = new URLSearchParams(window.location.search).get("setor")?.trim().slice(0, SETOR_MAX);
+    const value = new URLSearchParams(window.location.search)
+      .get("setor")?.trim().slice(0, SETOR_MAX);
     if (value) {
       setSetorDoLink(value);
       setValue("setor", value);
@@ -49,7 +164,7 @@ export default function IdeiaForm() {
   }, [setValue]);
 
   const onSubmit = async (data: SugestaoIdeia) => {
-    if (envioEmAndamento.current) return;
+    if (envioEmAndamento.current || reconhecimento.current) return;
     envioEmAndamento.current = true;
     setStatus("sending");
     try {
@@ -85,6 +200,7 @@ export default function IdeiaForm() {
           className="mt-2"
           onClick={() => {
             reset({ ...EMPTY, setor: setorDoLink });
+            setAvisoDitado("");
             setStatus("idle");
           }}
         />
@@ -98,10 +214,10 @@ export default function IdeiaForm() {
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-slate-900"
+      className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-slate-900"
     >
       <div className="grid gap-5 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <Label htmlFor="nome">Nome completo</Label>
           <Controller
             control={control}
@@ -115,13 +231,14 @@ export default function IdeiaForm() {
                 autoComplete="name"
                 placeholder="Nome completo"
                 invalid={!!errors.nome}
+                className="min-h-11 w-full min-w-0 text-base"
               />
             )}
           />
           <ErrorText message={errors.nome?.message} />
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <Label htmlFor="email">Seu e-mail</Label>
           <Controller
             control={control}
@@ -139,6 +256,7 @@ export default function IdeiaForm() {
                 autoComplete="email"
                 placeholder="usuario@perpart.pe.gov.br"
                 invalid={!!errors.email}
+                className="min-h-11 w-full min-w-0 text-base"
               />
             )}
           />
@@ -159,6 +277,7 @@ export default function IdeiaForm() {
               maxLength={SETOR_MAX}
               placeholder="Ex.: Financeiro, RH, Atendimento..."
               invalid={!!errors.setor}
+              className="min-h-11 w-full min-w-0 text-base"
             />
           )}
         />
@@ -170,25 +289,47 @@ export default function IdeiaForm() {
         <Controller
           control={control}
           name="ideia"
-          rules={{ required: "Descreva sua ideia", validate: notBlank }}
+          rules={{
+            required: "Descreva sua ideia",
+            validate: notBlank,
+            maxLength: { value: IDEIA_MAX, message: "Use até 1.000 caracteres" },
+          }}
           render={({ field }) => (
-            <>
-              <InputTextarea
-                {...field}
-                inputId="ideia"
-                rows={6}
-                maxLength={IDEIA_MAX}
-                placeholder="Qual problema ela resolve? Como funcionaria? Quem se beneficia?"
-                invalid={!!errors.ideia}
-                className="w-full"
-              />
-              <span className="self-end text-xs text-slate-500">
-                {field.value.length}/{IDEIA_MAX}
-              </span>
-            </>
+            <InputTextarea
+              {...field}
+              inputId="ideia"
+              rows={6}
+              placeholder="Qual problema ela resolve? Como funcionaria? Quem se beneficia?"
+              invalid={limiteExcedido || !!errors.ideia}
+              aria-invalid={limiteExcedido || !!errors.ideia}
+              supportText={limiteExcedido ? "Reduza a descrição para até 1.000 caracteres." : undefined}
+              className="w-full text-base"
+            />
           )}
         />
-        <ErrorText message={errors.ideia?.message} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            aria-pressed={ditando}
+            aria-describedby="privacidade-ditado"
+            disabled={sending}
+            onClick={alternarDitado}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium text-primary aria-pressed:bg-blue-50 disabled:opacity-50 dark:border-slate-500 dark:text-blue-200 dark:aria-pressed:bg-blue-950"
+          >
+            <span className="pi pi-microphone" aria-hidden="true" />
+            {ditando ? "Parar ditado" : "Ditar descrição"}
+          </button>
+          <span className={limiteExcedido ? "text-sm font-semibold text-red-600 dark:text-red-300" : "text-sm text-slate-500 dark:text-slate-300"}>
+            {tamanhoIdeia.toLocaleString("pt-BR")}/1.000
+          </span>
+        </div>
+        <p id="privacidade-ditado" className="text-xs text-slate-600 dark:text-slate-300">
+          O navegador pode processar sua voz online. A Perpart recebe apenas o texto enviado.
+        </p>
+        <p className="text-sm text-slate-600 empty:hidden dark:text-slate-300" role="status">
+          {avisoDitado || (ditando ? "Ouvindo em português…" : "")}
+        </p>
+        {!limiteExcedido && <ErrorText message={errors.ideia?.message} />}
       </div>
 
       {status === "error" && (
@@ -200,8 +341,8 @@ export default function IdeiaForm() {
       <Button
         type="submit"
         label={sending ? "Enviando..." : "Enviar ideia"}
-        disabled={sending}
-        className="self-end"
+        disabled={sending || ditando || limiteExcedido}
+        className="min-h-11 w-full sm:w-auto sm:self-end"
       />
     </form>
   );
