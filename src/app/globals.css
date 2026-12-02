@@ -70,9 +70,6 @@ textarea,
 .bg-primary {
   background-color: var(--primary);
 }
-.bg-hub-gradient {
-  background: linear-gradient(135deg, #001a7a 0%, #002493 50%, #0040c0 100%);
-}
 .bg-secondary {
   background-color: var(--secondary);
 }
