@@ -1,0 +1,335 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f4f5f7;
+  --foreground: #494c57;
+  /* Cores de fundo e texto */
+  --white: #ffffff;
+  --dark: #28272c;
+  --gray: #e6e6e6;
+
+  /* Paleta principal */
+  --primary: #001a7a;
+  --secondary: #002493;
+  --tertiary: #0066b3;
+
+  /* Feedback */
+  --neutral: #f5f7fa;
+  --danger: #d32f2f;
+  --success: #388e3c;
+  --warning: #f57c00;
+
+  /* Status personalizados */
+  --selagem: #eafbd7;
+  --juridico: #fdd3d0;
+  --cadSocial: #fff1c2;
+  --pending: #fff1c2;
+  --notStarted: #fdd3d0;
+  --waiting: #fff1c2;
+}
+
+.dark {
+  --background: #28272c;
+  --foreground: #ededed;
+}
+
+/* 📄 Estilos globais */
+body {
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* 🔘 Transições para elementos interativos */
+button,
+input,
+select,
+textarea {
+  transition: all 0.2s ease-in-out;
+}
+
+textarea,
+.p-inputtextarea {
+  resize: none !important;
+}
+
+/* 🎨 Utilitários de cor de fundo */
+.bg-white {
+  background-color: var(--white);
+}
+.bg-dark {
+  background-color: var(--dark);
+}
+.bg-gray {
+  background-color: var(--gray);
+}
+
+.bg-primary {
+  background-color: var(--primary);
+}
+.bg-hub-gradient {
+  background: linear-gradient(135deg, #001a7a 0%, #002493 50%, #0040c0 100%);
+}
+.bg-secondary {
+  background-color: var(--secondary);
+}
+.bg-tertiary {
+  background-color: var(--tertiary);
+}
+.bg-neutral {
+  background-color: var(--neutral);
+}
+.bg-danger {
+  background-color: var(--danger);
+}
+.bg-success {
+  background-color: var(--success);
+}
+.bg-warning {
+  background-color: var(--warning);
+}
+
+.bg-selagem {
+  background-color: var(--selagem);
+}
+.bg-juridico {
+  background-color: var(--juridico);
+}
+.bg-cadSocial {
+  background-color: var(--cadSocial);
+}
+.bg-pending {
+  background-color: var(--pending);
+}
+.bg-notStarted {
+  background-color: var(--notStarted);
+}
+.bg-waiting {
+  background-color: var(--waiting);
+}
+
+/* 🎨 Utilitários de cor de texto */
+.text-white {
+  color: var(--white);
+}
+.text-dark {
+  color: var(--dark);
+}
+.text-gray {
+  color: var(--gray);
+}
+
+.text-primary {
+  color: var(--primary);
+}
+.text-secondary {
+  color: var(--secondary);
+}
+.text-tertiary {
+  color: var(--tertiary);
+}
+.text-neutral {
+  color: var(--neutral);
+}
+.text-danger {
+  color: var(--danger);
+}
+.text-success {
+  color: var(--success);
+}
+.text-warning {
+  color: var(--warning);
+}
+
+/* 🎨 Utilitários de cor de texto (com contraste WCAG AA adequado) */
+.text-selagem {
+  color: #166534;
+}
+.text-juridico {
+  color: #991b1b;
+}
+.text-cadSocial {
+  color: #854d0e;
+}
+.text-pending {
+  color: #854d0e;
+}
+.text-notStarted {
+  color: #991b1b;
+}
+.text-waiting {
+  color: #854d0e;
+}
+
+.dark .text-selagem {
+  color: #86d562;
+}
+.dark .text-juridico,
+.dark .text-notStarted {
+  color: #fca5a5;
+}
+.dark .text-cadSocial,
+.dark .text-pending,
+.dark .text-waiting {
+  color: #fde047;
+}
+
+/* 🔲 Utilitários de borda */
+.border-primary {
+  border-color: var(--primary);
+}
+.border-secondary {
+  border-color: var(--secondary);
+}
+.border-tertiary {
+  border-color: var(--tertiary);
+}
+.border-neutral {
+  border-color: var(--neutral);
+}
+.border-danger {
+  border-color: var(--danger);
+}
+.border-success {
+  border-color: var(--success);
+}
+.border-warning {
+  border-color: var(--warning);
+}
+
+.border-selagem {
+  border-color: var(--selagem);
+}
+.border-juridico {
+  border-color: var(--juridico);
+}
+.border-cadSocial {
+  border-color: var(--cadSocial);
+}
+.border-pending {
+  border-color: var(--pending);
+}
+.border-notStarted {
+  border-color: var(--notStarted);
+}
+.border-waiting {
+  border-color: var(--waiting);
+}
+
+@theme {
+  --color-outline-default: var(--color-light-gray-soft);
+  --color-outline-primary: var(--color-light-blue-default);
+  --color-outline-softest: var(--color-light-gray-softer);
+  --color-outline-disabled: var(--opacity-lightest);
+  --color-outline-strong: var(--color-light-gray-default);
+  --color-outline-success: var(--color-light-green-soft);
+  --color-outline-danger: var(--color-light-red-soft);
+  --color-outline-warning: var(--color-light-yellow-soft);
+  --color-outline-info: var(--color-light-blue-soft);
+
+  --color-text-default: var(--color-light-gray-strong);
+  --color-text-primary: var(--color-light-blue-default);
+  --color-text-secondary: var(--color-light-gray-default);
+  --color-text-disabled: var(--color-light-gray-soft);
+  --color-text-bright: var(--color-light-gray-softest);
+  --color-text-link: var(--color-light-blue-default);
+  --color-text-placeholder: var(--color-light-gray-default);
+  --color-text-danger: var(--color-light-red-default);
+  --color-text-success: var(--color-light-green-strong);
+
+  --color-light-blue-softest: #e6f3ff;
+  --color-light-blue-softer: #99c6ff;
+  --color-light-blue-soft: #337fff;
+  --color-light-blue-default: #0034b7;
+  --color-light-blue-strong: #001a7a;
+  --color-light-red-softest: #ffe4e4;
+  --color-light-red-softer: #ffc7c7;
+  --color-light-red-soft: #e45f5f;
+  --color-light-red-default: #ac1010;
+  --color-light-red-strong: #841d1d;
+  --color-light-green-softest: #eafbd7;
+  --color-light-green-softer: #d1f8b0;
+  --color-light-green-soft: #86d562;
+  --color-light-green-default: #2b6418;
+  --color-light-green-strong: #12400d;
+  --color-light-yellow-softest: #fff6ce;
+  --color-light-yellow-softer: #ffea9d;
+  --color-light-yellow-soft: #ffcd48;
+  --color-light-yellow-default: #ffb60c;
+  --color-light-yellow-strong: #b77706;
+  --color-light-gray-softest: #f8fafc;
+  --color-light-gray-softer: #e7e9eb;
+  --color-light-gray-soft: #ced2d7;
+  --color-light-gray-default: #494c57;
+  --color-light-gray-strong: #28272c;
+
+  --size-ultrasmall: var(--size-12);
+  --size-small: var(--size-14);
+  --size-xs: var(--size-12);
+  --size-sm: var(--size-14);
+  --size-default: var(--size-16);
+  --size-md: var(--size-20);
+  --size-lg: var(--size-24);
+  --size-xl: var(--size-32);
+  --size-xxl: var(--size-40);
+  --size-xxxl: var(--size-64);
+}
+
+@import "tailwindcss" important;
+
+.p-datatable.p-datatable-hoverable-rows
+  .p-datatable-tbody
+  > tr:not(.p-highlight):not(.p-datatable-emptymessage):hover {
+  background: var(--color-surface-primary-softest) !important;
+  cursor: pointer;
+}
+
+/* Garante a ordem correta das camadas fixas do layout */
+.ui-govbar,
+.ui-govbar.ui-govbar-backoffice {
+  top: 0 !important;
+  z-index: 60 !important;
+}
+
+.admin-sidebar,
+.admin-sidebar.admin-sidebar-backoffice,
+div.admin-sidebar,
+div.admin-sidebar.admin-sidebar-backoffice,
+.theme-primary .admin-sidebar,
+.theme-primary .admin-sidebar.admin-sidebar-backoffice {
+  top: 2rem !important;
+  z-index: 50 !important;
+}
+
+.admin-userbar,
+.admin-userbar.admin-userbar-backoffice {
+  top: 2rem !important;
+  z-index: 30 !important;
+}
+
+/* Layout sem sidebar (Visitante) */
+.main-layout.layout-no-sidebar,
+.main-layout-backoffice.layout-no-sidebar {
+  padding-left: 0 !important;
+}
+
+.admin-userbar.userbar-no-sidebar,
+.admin-userbar-backoffice.userbar-no-sidebar {
+  padding-left: var(--spacing-24) !important;
+}
+
+.admin-userbar.userbar-no-sidebar .admin-userbar-sidebar-btn {
+  display: none !important;
+}
+
+/* Utilitário para ocultar barras de rolagem desnecessárias */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

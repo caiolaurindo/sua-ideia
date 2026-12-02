@@ -1,0 +1,15 @@
+import IdeiaForm from "@/components/IdeiaForm";
+
+export default function Home() {
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-800">Tem uma ideia?</h1>
+        <p className="mt-2 text-slate-600">
+          Compartilhe com o Hub de Inovação. Toda sugestão é bem-vinda.
+        </p>
+      </div>
+      <IdeiaForm />
+    </div>
+  );
+}
