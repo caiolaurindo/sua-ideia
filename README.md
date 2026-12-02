@@ -1,4 +1,4 @@
-# Hub de Inovação — Sugira uma ideia
+# Sua Ideia
 
 Página única para os setores da empresa enviarem ideias ao Hub de Inovação.
 Só front-end, por enquanto.
