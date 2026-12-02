@@ -291,6 +291,82 @@ textarea,
   z-index: 60 !important;
 }
 
+.ui-govbar.barra-governo {
+  height: auto;
+  min-height: 44px;
+  padding: 2px clamp(8px, 3vw, 24px);
+  gap: 8px;
+  background: #001a7a;
+  color: #fff;
+}
+
+.barra-governo .ui-logo-govbar {
+  min-height: 40px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.barra-governo .ui-logo-govbar svg {
+  flex-shrink: 0;
+}
+
+.barra-governo .ui-govbar-controller,
+.barra-governo .ui-bt-controller-container {
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.barra-governo .ui-bt-controller-container {
+  background: #0034b7;
+}
+
+.barra-governo .ui-btn-controller {
+  width: 34px;
+  height: 40px;
+  border-radius: 9999px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.barra-governo .ui-btn-controller .ui-icon {
+  display: none;
+}
+
+.barra-governo .ui-bt-controller-container button:first-child::before {
+  content: "A−";
+}
+
+.barra-governo .ui-bt-controller-container button:nth-child(2)::before {
+  content: "A";
+  text-decoration: underline;
+}
+
+.barra-governo .ui-bt-controller-container button:last-child::before {
+  content: "A+";
+}
+
+.barra-governo button[role="switch"]::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.barra-governo .ui-btn-controller:disabled {
+  opacity: 0.55;
+}
+
+.barra-governo :is(a, button):focus-visible {
+  outline: 2px solid #ffce00;
+  outline-offset: -2px;
+}
+
 .admin-sidebar,
 .admin-sidebar.admin-sidebar-backoffice,
 div.admin-sidebar,

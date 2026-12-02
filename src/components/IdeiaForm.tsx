@@ -16,14 +16,14 @@ const notBlank = (value: string) =>
 
 function Label({ htmlFor, children }: { htmlFor: string; children: string }) {
   return (
-    <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700">
-      {children} <span className="text-red-600" aria-hidden="true">*</span>
+    <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700 dark:text-slate-200">
+      {children} <span className="text-red-600 dark:text-red-300" aria-hidden="true">*</span>
     </label>
   );
 }
 
 function ErrorText({ message }: { message?: string }) {
-  return message ? <small className="text-sm text-red-600">{message}</small> : null;
+  return message ? <small className="text-sm text-red-600 dark:text-red-300">{message}</small> : null;
 }
 
 export default function IdeiaForm() {
@@ -70,12 +70,12 @@ export default function IdeiaForm() {
 
   if (status === "sent") {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
           <Icon icon="check" />
         </span>
-        <h2 role="status" className="text-xl font-bold text-slate-800">Ideia enviada!</h2>
-        <p className="max-w-sm text-sm text-slate-600">
+        <h2 role="status" className="text-xl font-bold text-slate-800 dark:text-slate-100">Ideia enviada!</h2>
+        <p className="max-w-sm text-sm text-slate-600 dark:text-slate-300">
           Obrigado por contribuir. Sua ideia foi recebida e será analisada pela
           equipe de Tecnologia e Inovação da Perpart.
         </p>
@@ -98,7 +98,7 @@ export default function IdeiaForm() {
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-slate-900"
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
