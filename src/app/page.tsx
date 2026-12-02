@@ -6,7 +6,8 @@ export default function Home() {
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Tem uma ideia?</h1>
         <p className="mt-2 text-slate-600">
-          Compartilhe com o Hub de Inovação. Toda sugestão é bem-vinda.
+          Compartilhe uma ideia, relate um problema ou sugira uma melhoria nos
+          processos da Perpart para a equipe de Tecnologia e Inovação.
         </p>
       </div>
       <IdeiaForm />

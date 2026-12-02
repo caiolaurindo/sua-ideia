@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Button, Icon, InputText, InputTextarea } from "@uigovpe/components";
 
@@ -8,6 +8,7 @@ import { enviarIdeia, type SugestaoIdeia } from "@/lib/ideias.service";
 
 const EMPTY: SugestaoIdeia = { nome: "", email: "", setor: "", ideia: "" };
 const IDEIA_MAX = 1000;
+const SETOR_MAX = 120;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const notBlank = (value: string) =>
@@ -28,6 +29,7 @@ function ErrorText({ message }: { message?: string }) {
 export default function IdeiaForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [setorDoLink, setSetorDoLink] = useState("");
+  const envioEmAndamento = useRef(false);
 
   const {
     control,
@@ -39,7 +41,7 @@ export default function IdeiaForm() {
 
   // Opcional: um link como /?setor=Financeiro já deixa o setor preenchido.
   useEffect(() => {
-    const value = new URLSearchParams(window.location.search).get("setor")?.trim();
+    const value = new URLSearchParams(window.location.search).get("setor")?.trim().slice(0, SETOR_MAX);
     if (value) {
       setSetorDoLink(value);
       setValue("setor", value);
@@ -47,6 +49,8 @@ export default function IdeiaForm() {
   }, [setValue]);
 
   const onSubmit = async (data: SugestaoIdeia) => {
+    if (envioEmAndamento.current) return;
+    envioEmAndamento.current = true;
     setStatus("sending");
     try {
       await enviarIdeia({
@@ -59,6 +63,8 @@ export default function IdeiaForm() {
     } catch (error) {
       console.error("Erro ao enviar ideia:", error);
       setStatus("error");
+    } finally {
+      envioEmAndamento.current = false;
     }
   };
 
@@ -68,10 +74,10 @@ export default function IdeiaForm() {
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
           <Icon icon="check" />
         </span>
-        <h2 className="text-xl font-bold text-slate-800">Ideia enviada!</h2>
+        <h2 role="status" className="text-xl font-bold text-slate-800">Ideia enviada!</h2>
         <p className="max-w-sm text-sm text-slate-600">
           Obrigado por contribuir. Sua ideia foi recebida e será analisada pela
-          equipe do Hub de Inovação.
+          equipe de Tecnologia e Inovação da Perpart.
         </p>
         <Button
           type="button"
@@ -96,7 +102,7 @@ export default function IdeiaForm() {
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <Label htmlFor="nome">Seu nome</Label>
+          <Label htmlFor="nome">Nome completo</Label>
           <Controller
             control={control}
             name="nome"
@@ -104,7 +110,7 @@ export default function IdeiaForm() {
             render={({ field }) => (
               <InputText
                 {...field}
-                id="nome"
+                inputId="nome"
                 maxLength={120}
                 autoComplete="name"
                 placeholder="Nome completo"
@@ -127,7 +133,7 @@ export default function IdeiaForm() {
             render={({ field }) => (
               <InputText
                 {...field}
-                id="email"
+                inputId="email"
                 type="email"
                 maxLength={160}
                 autoComplete="email"
@@ -149,8 +155,8 @@ export default function IdeiaForm() {
           render={({ field }) => (
             <InputText
               {...field}
-              id="setor"
-              maxLength={120}
+              inputId="setor"
+              maxLength={SETOR_MAX}
               placeholder="Ex.: Financeiro, RH, Atendimento..."
               invalid={!!errors.setor}
             />
@@ -169,7 +175,7 @@ export default function IdeiaForm() {
             <>
               <InputTextarea
                 {...field}
-                id="ideia"
+                inputId="ideia"
                 rows={6}
                 maxLength={IDEIA_MAX}
                 placeholder="Qual problema ela resolve? Como funcionaria? Quem se beneficia?"
@@ -187,8 +193,7 @@ export default function IdeiaForm() {
 
       {status === "error" && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          Não foi possível enviar sua ideia agora. Verifique sua conexão e tente
-          novamente.
+          Não foi possível confirmar o envio da sua ideia. Tente novamente em instantes.
         </p>
       )}
 

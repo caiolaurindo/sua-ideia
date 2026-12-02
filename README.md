@@ -1,9 +1,8 @@
 # Sua Ideia
 
-Página única para os setores da empresa enviarem ideias ao Hub de Inovação.
-Só front-end, por enquanto.
+Formulário público da Perpart para enviar ideias, relatar problemas e sugerir melhorias ao Hub de Inovação.
 
-Campos (todos obrigatórios): **nome**, **e-mail**, **setor** e **ideia**.
+Os quatro campos são obrigatórios. A descrição da ideia aceita até 1.000 caracteres.
 
 ## Rodando
 
@@ -12,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:3002.
+Configure as variáveis de `.env.example` em `.env` ou `.env.local` e abra http://localhost:3002.
 
 ## Link por setor (opcional)
 
@@ -23,12 +22,12 @@ preenchido (a pessoa ainda pode alterar):
 http://localhost:3002/?setor=Financeiro
 ```
 
-## API
+## Supabase
 
-- Sem `NEXT_PUBLIC_API_URL` → usa um **mock** (`src/lib/mock-api.ts`) que salva no
-  `localStorage` (chave `hub-ideias:ideias`).
-- Com `NEXT_PUBLIC_API_URL` (copie `.env.example` para `.env.local`) → chama a API real:
-  - `POST /ideias` → `{ nome, email, setor, ideia, status: "ENVIADA" }`
+O formulário usa a Data API do Supabase e a chave publicável. O POST em
+`public.ideias` envia somente `nome`, `email`, `setor` e `ideia` e solicita uma
+resposta sem dados da linha inserida. O banco preenche `id`, `status` e `created_at`.
+O papel `anon` precisa de permissão e política de RLS para INSERT.
 
 ## Estrutura
 
@@ -36,7 +35,11 @@ http://localhost:3002/?setor=Financeiro
 src/
   app/          layout + página
   components/   IdeiaForm (formulário)
-  lib/          cliente HTTP, mock e serviço de envio
+  lib/          serviço de envio ao Supabase
 ```
 
-## Licensa 
+## Vercel
+
+Configure `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+no ambiente Production do projeto antes do deploy com `vercel deploy --prod`.
+O QR Code deve apontar para o domínio público de produção.
