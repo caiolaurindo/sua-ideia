@@ -38,3 +38,5 @@ src/
   components/   IdeiaForm (formulário)
   lib/          cliente HTTP, mock e serviço de envio
 ```
+
+## Licensa 
