@@ -9,7 +9,8 @@ import { enviarIdeia, type SugestaoIdeia } from "@/lib/ideias.service";
 const EMPTY: SugestaoIdeia = { nome: "", email: "", setor: "", ideia: "" };
 const IDEIA_MAX = 1000;
 const SETOR_MAX = 120;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_DOMINIO = "@perpart.pe.gov.br";
+const EMAIL_USUARIO_REGEX = /^[a-z0-9_+%-]+(?:\.[a-z0-9_+%-]+)*$/i;
 
 type ReconhecimentoDeVoz = EventTarget & {
   lang: string;
@@ -170,7 +171,7 @@ export default function IdeiaForm() {
     try {
       await enviarIdeia({
         nome: data.nome.trim(),
-        email: data.email.trim(),
+        email: `${data.email.trim()}${EMAIL_DOMINIO}`,
         setor: data.setor.trim(),
         ideia: data.ideia.trim(),
       });
@@ -239,25 +240,36 @@ export default function IdeiaForm() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-1">
-          <Label htmlFor="email">Seu e-mail</Label>
+          <Label htmlFor="email">E-mail institucional</Label>
           <Controller
             control={control}
             name="email"
             rules={{
-              required: "Informe seu e-mail",
-              pattern: { value: EMAIL_REGEX, message: "E-mail inválido" },
+              validate: (value) => {
+                const usuario = value.trim();
+                if (!usuario) return "Informe seu usuário de e-mail";
+                return EMAIL_USUARIO_REGEX.test(usuario) || "Digite apenas a parte antes do @";
+              },
             }}
             render={({ field }) => (
-              <InputText
-                {...field}
-                inputId="email"
-                type="email"
-                maxLength={160}
-                autoComplete="email"
-                placeholder="usuario@perpart.pe.gov.br"
-                invalid={!!errors.email}
-                className="min-h-11 w-full min-w-0 text-base"
-              />
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 [&_.p-input-support-text]:sr-only">
+                <InputText
+                  {...field}
+                  inputId="email"
+                  inputMode="email"
+                  maxLength={64}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="usuario"
+                  supportText="Digite apenas o que vem antes de @perpart.pe.gov.br."
+                  invalid={!!errors.email}
+                  className="min-h-11 w-full min-w-0 text-base"
+                />
+                <span aria-hidden="true" className="text-sm text-slate-600 dark:text-slate-300">
+                  {EMAIL_DOMINIO}
+                </span>
+              </div>
             )}
           />
           <ErrorText message={errors.email?.message} />
